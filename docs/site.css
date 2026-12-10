@@ -1,0 +1,102 @@
+/* strollgrid.com: the page's own look (grounds, type, motion) is in each page's <style>; this file adds the window fit, the fixed
+   bars, the phone menu, the questions' opening and closing, keyboard focus, and what reduced motion turns off. */
+
+html {
+  background: #FBF7F2;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html.sg-col { background: #2A2E34; }          /* the phone's column on a wider window: a quiet dark ground at its sides */
+body { margin: 0; overflow-x: clip; }
+#sg-app { min-height: 100vh; }
+
+/* the page laid out at 1440 or 393, scaled to the window by site.js (CSS zoom keeps fixed bars fixed) */
+.sg-zoom-d { width: 1440px; }               /* site.js sets the width: the window's, in design px */
+.sg-column { overflow-x: clip; }             /* the 1440 design in the middle of a room, cut at its sides as the frames are */
+.sg-edge {                                    /* a map fading into the paper at the column's edges, once there is room beside it */
+  display: none; position: absolute; inset: 0; pointer-events: none; background-color: #FBF7F2; background-size: 128px 128px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, 0) 200px, rgba(0, 0, 0, 0) calc(100% - 200px), #000 100%);
+  mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, 0) 200px, rgba(0, 0, 0, 0) calc(100% - 200px), #000 100%);
+}
+html.sg-wide .sg-edge { display: block; }
+.sg-zoom-m { width: 393px; margin: 0 auto; }
+.sg-off { display: none !important; }
+html.sg-lock { overflow: hidden; }
+
+/* the bars: fixed, above every room */
+.sg-nav, .sg-mbar { z-index: 50 !important; }
+.sg-nav { pointer-events: none; }               /* the bar's strip is see-through beside the pill: clicks there reach the page */
+.sg-nav > nav { pointer-events: auto; }
+.sg-mbar { transition: opacity 0.22s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s; }
+.sg-mbar.sg-hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.22s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.22s; }
+
+/* the desktop bar follows the scroll from the floating pill to a frosted strip at the window's top (site.js writes its in-between,
+   PIN_BAR turns it off); the spacer is nothing while the bar floats and takes the room between the links and the button once it widens */
+.sg-nav-fill { flex: 1 1 0px; min-width: 0; margin-left: -6px; }        /* its gap given back: the floating pill is as drawn */
+html.sg-pin-on .sg-nav { contain: layout; }                              /* the bar's own changes lay out the bar only */
+
+/* the phone menu: the whole screen on paper, over the page */
+.sg-menu {
+  position: fixed; top: 0; bottom: 0; left: 50%; width: 393px; margin-left: -196.5px; z-index: 60;
+  background: #FBF7F2; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+}
+.sg-menu[hidden] { display: none; }
+.sg-menu.sg-in { animation: sg-menu-in 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes sg-menu-in { from { opacity: 0; } to { opacity: 1; } }
+.k-menu-row:hover { background: rgba(84, 52, 30, 0.04); }
+
+/* the questions: one control a row, the answer the row's full width, the height changing smoothly */
+.sg-q[aria-expanded="true"] .sg-ic-shut,
+.sg-q[aria-expanded="false"] .sg-ic-open { display: none !important; }
+.sg-ans {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows 0.34s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.34s;
+}
+.sg-ans.sg-open {
+  grid-template-rows: 1fr; visibility: visible;
+  transition: grid-template-rows 0.34s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s;
+}
+.sg-ans-in { overflow: hidden; min-height: 0; }
+
+/* forms: a sending spinner that turns; typed words that never break out of an answer card */
+button[disabled] .a-btn-i > svg { animation: sg-spin 0.9s linear infinite; }
+@keyframes sg-spin { to { transform: rotate(360deg); } }
+[role="status"] { overflow-wrap: anywhere; }
+.sg-clamp { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border: 0; }
+input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; }
+
+/* keyboard focus: a 2 px charcoal ring, 2 px out (white on the dark and terracotta rooms) */
+:focus { outline: none; }
+a:focus-visible, button:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid #1E242C !important; outline-offset: 2px !important;
+}
+form[aria-label="Add your restaurant"] :is(input, textarea):focus-visible,
+form[aria-label="Find your restaurant"] input:focus-visible {
+  outline: 2px solid #1E242C !important; outline-offset: 2px !important;
+}
+form[aria-label="Get notified"] label:has(> input:focus-visible) { outline: 2px solid #1E242C; outline-offset: 0; border-radius: 28px; }
+div:has(> input[type="range"]:focus-visible) > [data-sg$="-thumb"] { outline: 2px solid #1E242C; outline-offset: 2px; }
+.k-menu-row a:focus-visible { border-radius: 14px; }
+#perks :focus-visible, #pricing :focus-visible, aside[aria-label="For restaurants"] :focus-visible { outline-color: #FFFFFF !important; }
+
+.sg-skip {
+  position: fixed; left: 12px; top: -80px; z-index: 100; padding: 12px 20px; border-radius: 24px; background: #1E242C; color: #FFFFFF;
+  font: 700 16px/24px 'Red Hat Display', system-ui, -apple-system, sans-serif; text-decoration: none;
+}
+.sg-skip:focus { top: 12px; }
+
+/* touch: the bar's 36 px pills and the phone's text links get a 44 px tap area */
+.sg-mbar :is(a, button), .sg-menu .sg-menu-close { position: relative; }
+.sg-mbar :is(a, button)::after, .sg-menu .sg-menu-close::after { content: ""; position: absolute; inset: -4px; }
+.sg-zoom-m p a.a-link { position: relative; }
+.sg-zoom-m p a.a-link::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 44px; margin-top: -22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .a-btn, .a-btn-i, .a-link, .h-row, .k-menu-row, .sg-ans, .sg-ans.sg-open, .sg-mbar, .sg-mbar.sg-hide, .sg-nav, .sg-nav > nav { transition: none !important; }
+  .a-btn:hover, .a-btn:active, .a-btn:hover .a-btn-i { transform: none !important; }
+  button[disabled] .a-btn-i > svg, .sg-menu.sg-in { animation: none !important; }
+}

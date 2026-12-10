@@ -7,9 +7,17 @@
  * It runs in Daniel's Google account as a web app, so the emails come from daniel@strollgrid.com. Nothing is stored anywhere
  * else: the list is the emails in Daniel's inbox.
  *
+ * Two ways of sending, on purpose:
+ *   The emails to Daniel go through MailApp (Google's mail service for scripts).
+ *   The confirmation goes through GmailApp, which sends it from Daniel's own Gmail like an email he writes himself. It is the only
+ *   email that leaves strollgrid.com, and on a new Google Workspace account Google stops MailApp's email to outside addresses:
+ *   with MailApp the confirmation sat in Sent and never arrived, while the emails to Daniel did (Dec 10, 2026). Don't move it
+ *   back to MailApp.
+ *
  * Setup (once): paste this file into a new project at script.google.com, run checkSetup, then
  * Deploy > New deployment > Web app, "Execute as: Me", "Who has access: Anyone", and send the Web app URL to the website team.
- * After any change to this file: Deploy > Manage deployments > edit > Version: New version > Deploy (the URL stays the same).
+ * After any change to this file: run checkSetup again (Google asks for permission if the change needs a new one), then
+ * Deploy > Manage deployments > edit > Version: New version > Deploy (the URL stays the same; "New deployment" would make a new one).
  */
 
 const TEAM = "daniel@strollgrid.com";       // who gets the form answers, and where replies to the confirmation go
@@ -20,13 +28,17 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ZIP_RE = /^\d{5}$/;
 
 
-/** Run this once from the editor (pick checkSetup at the top, click Run): Google asks for permission to send email as you,
- *  then you get one test email. */
+/** Run this from the editor after pasting the file (pick checkSetup at the top, click Run): Google asks for permission to send
+ *  email as you and to use your Gmail, then you get two test emails, one for each way of sending. */
 function checkSetup() {
-  MailApp.sendEmail(TEAM, "StrollGrid website forms: ready",
-    "The StrollGrid website forms can send email from this account.\n\n" +
-    "Next: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone. Then send the Web app URL to the website team.");
-  console.log("Test email sent to " + TEAM + ". Emails this account can still send today: " + MailApp.getRemainingDailyQuota());
+  const next = "First setup: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone. Then send the Web app URL " +
+    "to the website team.\n" +
+    "After an update: Deploy > Manage deployments > edit (the pencil) > Version: New version > Deploy. The URL stays the same.";
+  MailApp.sendEmail(TEAM, "StrollGrid website forms: ready (1 of 2)",
+    "The StrollGrid website forms can email you the sign-ups and the restaurant requests.\n\n" + next);
+  GmailApp.sendEmail(TEAM, "StrollGrid website forms: ready (2 of 2)",
+    "The StrollGrid website forms can send the confirmation through your Gmail.\n\n" + next, { name: SENDER_NAME });
+  console.log("Two test emails sent to " + TEAM + ". Emails this account can still send today: " + MailApp.getRemainingDailyQuota());
 }
 
 
@@ -80,8 +92,9 @@ function joinList_(d) {
     ].join("\n"),
   });
 
+  // Through Gmail itself, not MailApp: this is the one email that goes to an outside address (see the note at the top).
   const c = confirmation_(zip, inValley);
-  MailApp.sendEmail({ to: email, subject: c.subject, body: c.text, htmlBody: c.html, name: SENDER_NAME, replyTo: TEAM });
+  GmailApp.sendEmail(email, c.subject, c.text, { htmlBody: c.html, name: SENDER_NAME, replyTo: TEAM });
   markSent_(key);
   return "";
 }

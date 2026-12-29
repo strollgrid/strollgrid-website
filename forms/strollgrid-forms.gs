@@ -7,10 +7,8 @@
  * It runs in Daniel's Google account as a web app, so the emails come from daniel@strollgrid.com. Nothing is stored anywhere
  * else: the list is these emails.
  *
- * Who gets the form answers: gems@strollgrid.com, the address Daniel and Tony share, plus a copy straight to Daniel (before this
- * version, written Dec 29, 2026, they went to Daniel alone). The direct copy is on purpose. Gmail keeps out of your inbox whatever
- * your own account sends to a group or an alias you belong to (it shows only in Sent and All Mail), and this script sends as
- * Daniel: without the copy, Tony would get the form answers and Daniel would stop seeing them.
+ * The team is gems@strollgrid.com, the mailbox Daniel and Tony share: the form answers go there, and so do replies to the
+ * confirmation (before this version, written Dec 29, 2026, both went to daniel@strollgrid.com).
  *
  * Two ways of sending, on purpose:
  *   The emails to the team go through MailApp (Google's mail service for scripts).
@@ -25,9 +23,7 @@
  * Deploy > Manage deployments > edit > Version: New version > Deploy (the URL stays the same; "New deployment" would make a new one).
  */
 
-const TEAM = "gems@strollgrid.com";         // the team's shared address: the one on the website, and where replies to the confirmation go
-const OWNER = "daniel@strollgrid.com";      // the Google account this script runs in
-const ANSWERS_TO = TEAM + ", " + OWNER;     // who gets the form answers: the shared address, and the owner directly (see the note above)
+const TEAM = "gems@strollgrid.com";         // who gets the form answers, and where replies to the confirmation go
 const SENDER_NAME = "StrollGrid";           // the name the confirmation comes from
 const TIME_ZONE = "America/Denver";
 const MAX_PER_HOUR = 150;                   // a guard against floods: more submissions than this in one hour are turned away
@@ -41,11 +37,11 @@ function checkSetup() {
   const next = "First setup: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone. Then send the Web app URL " +
     "to the website team.\n" +
     "After an update: Deploy > Manage deployments > edit (the pencil) > Version: New version > Deploy. The URL stays the same.";
-  MailApp.sendEmail(ANSWERS_TO, "StrollGrid website forms: ready (1 of 2)",
+  MailApp.sendEmail(TEAM, "StrollGrid website forms: ready (1 of 2)",
     "The StrollGrid website forms can email you the sign-ups and the restaurant requests.\n\n" + next);
-  GmailApp.sendEmail(ANSWERS_TO, "StrollGrid website forms: ready (2 of 2)",
+  GmailApp.sendEmail(TEAM, "StrollGrid website forms: ready (2 of 2)",
     "The StrollGrid website forms can send the confirmation through your Gmail.\n\n" + next, { name: SENDER_NAME });
-  console.log("Two test emails sent to " + ANSWERS_TO + ". Emails this account can still send today: " + MailApp.getRemainingDailyQuota());
+  console.log("Two test emails sent to " + TEAM + ". Emails this account can still send today: " + MailApp.getRemainingDailyQuota());
 }
 
 
@@ -85,7 +81,7 @@ function joinList_(d) {
   const inValley = d.where !== "outside";
 
   MailApp.sendEmail({
-    to: ANSWERS_TO,
+    to: TEAM,
     subject: "StrollGrid sign-up: " + email + " (" + zip + ")",
     body: [
       "Someone joined the list on the StrollGrid website.",
@@ -148,7 +144,7 @@ function addRestaurant_(d) {
   const inValley = d.where !== "outside";
 
   MailApp.sendEmail({
-    to: ANSWERS_TO,
+    to: TEAM,
     replyTo: email,
     subject: "StrollGrid restaurant: " + venue + " (" + name + ")",
     body: [
